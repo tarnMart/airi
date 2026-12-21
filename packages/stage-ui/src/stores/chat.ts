@@ -1021,7 +1021,10 @@ export const useChatStore = defineStore('chat', () => {
     // Analytics correlation goes only to the official provider. A resolved step can change the provider, so each request rebuilds it.
     function requestHeaders(providerId: string | undefined) {
       const headers = { ...options?.headers }
-      if (getProviderMode(providerId ?? activeProvider.value) === 'official' && options?.requestCorrelation) {
+      const targetProvider = providerId ?? activeProvider.value
+      if (targetProvider === 'opencode-go' && correlation)
+        headers['x-opencode-session'] = `ses_${encodeURIComponent(correlation.conversationId)}`
+      if (getProviderMode(targetProvider) === 'official' && options?.requestCorrelation) {
         headers[AIRI_CHAT_SESSION_ID_HEADER] = options.requestCorrelation.conversationId
         headers[AIRI_CHAT_ROUND_ID_HEADER] = options.requestCorrelation.turnId
         headers[AIRI_CHAT_APP_SURFACE_HEADER] = getConversationAnalyticsSurface()

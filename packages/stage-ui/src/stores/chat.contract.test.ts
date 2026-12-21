@@ -1003,6 +1003,21 @@ describe('chat store contract', () => {
     expect(getChatProviderInstanceMock).not.toHaveBeenCalledWith('selected-card-provider', expect.anything())
   })
 
+  it('sends the conversation ID only to OpenCode Go when a tool step switches providers', async () => {
+    cardSelections.set('alice', { provider: 'opencode-go', model: 'chat-model' })
+    const steps: Awaited<ReturnType<NonNullable<StreamOptions['resolveStep']>>>[] = []
+    llmStreamMock.mockImplementation(async (_model: string, _provider: GenerationProvider, _messages: Conversation, options: StreamOptions) => {
+      steps.push(await options.resolveStep!())
+      cardSelections.set('alice', { provider: 'alice-provider', model: 'alice-model' })
+      steps.push(await options.resolveStep!())
+      await options.onStreamEvent?.({ type: 'finish' })
+    })
+    await useChatStore().send({ sessionId: 'session-1', text: 'Use a tool' })
+
+    expect(steps[0]?.headers).toMatchObject({ 'x-opencode-session': 'ses_session-1' })
+    expect(steps[1]?.headers).not.toHaveProperty('x-opencode-session')
+  })
+
   it('reads the session character settings and prompt again before each model step', async () => {
     cardSelections.set('alice', { provider: 'alice-provider', model: 'alice-model' })
     cardPrompt.value = 'Alice prompt'

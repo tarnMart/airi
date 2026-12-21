@@ -2546,6 +2546,9 @@ pages:
         description: n1n.ai - 高性能的 AI API 提供商
       openrouter:
         description: OpenRouter.ai
+      opencode-go:
+        title: OpenCode Go
+        description: 通过 OpenCode Go 订阅使用编程模型。
       openrouter-audio-speech:
         description: OpenRouter.ai
       player2:
